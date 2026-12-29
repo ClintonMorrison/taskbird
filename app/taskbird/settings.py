@@ -6,7 +6,6 @@ DEBUG = True
 ADMINS = ((os.getenv('TASKBIRD_ADMIN_NAME'), os.getenv('TASKBIRD_ADMIN_EMAIL')),)
 SERVER_EMAIL = os.getenv('TASKBIRD_ADMIN_EMAIL')
 PROJECT_PATH = os.path.realpath(os.path.dirname(__file__))
-TEMPLATE_DEBUG = True
 
 TEMPLATES = [
     {
@@ -28,6 +27,9 @@ TEMPLATES = [
 LOGIN_URL = '/login'
 LOGIN_REDIRECT_URL = '/login'
 ALLOWED_HOSTS = [os.getenv('TASKBIRD_HOST')]
+# HTTPS is terminated before requests reach Django, so the origin has to be trusted
+# explicitly for POST forms (such as login) to pass the CSRF origin check.
+CSRF_TRUSTED_ORIGINS = ['https://%s' % os.getenv('TASKBIRD_HOST')]
 INSTALLED_APPS = (
     'django.contrib.admin',
     'django.contrib.auth',
@@ -63,10 +65,11 @@ DATABASES = {
         }
     }
 }
+# Existing tables use 32-bit integer primary keys
+DEFAULT_AUTO_FIELD = 'django.db.models.AutoField'
 LANGUAGE_CODE = 'en-us'
 TIME_ZONE = 'UTC'
 USE_I18N = True
-USE_L10N = True
 USE_TZ = True
 PROJECT_DIR=os.path.dirname(__file__)
 

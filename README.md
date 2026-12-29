@@ -8,7 +8,7 @@ The website / API part of this site uses Django. The frontend uses Angular.
 
 ```
 # Server
-sudo apt-get install mysql-server libmysqlclient-dev python3-dev python3-pip
+sudo apt-get install mysql-server libmysqlclient-dev pkg-config python3-dev python3-pip python3-venv
 cd app/
 python3 -m venv venv
 source venv/bin/activate
@@ -17,6 +17,7 @@ sh start_wsgi.sh
 
 # DB Migrations
 python manage.py migrate
+python manage.py migrate --run-syncdb
 
 # Frontend
 cd app/taskbird-app

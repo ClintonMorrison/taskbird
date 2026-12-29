@@ -1,10 +1,5 @@
 from taskbird import views
-from django.conf.urls import url, include
-
-from social.apps.django_app import urls as social_urls
-
-from django.contrib.auth import logout
-from django.contrib.auth.views import LogoutView
+from django.urls import include, re_path
 
 from taskbird.api import TaskResource, UserResource, UserSettingsResource, ProjectResource
 
@@ -18,14 +13,14 @@ v1_api.register(ProjectResource())
 
 
 urlpatterns = [
-    url('^', include(social_urls, namespace="social")),
-    url('^$', views.siteIndex, name='siteIndex'),
-    url('^features/?$', views.siteFeatures, name='siteFeatures'),
-    url('^about/?$', views.siteAbout, name='siteAbout'),
-    url('^contact/?$', views.siteContact, name='siteContact'),
-    url('^login/?$', views.login, name='login'),
-    url('^logout/?$', LogoutView.as_view(next_page="/"), name='logout'),
-    url('^app/?$', views.appIndex, name='appIndex'),
-    url('^api/?', include(v1_api.urls))
+    re_path('^', include('social_django.urls', namespace="social")),
+    re_path('^$', views.siteIndex, name='siteIndex'),
+    re_path('^features/?$', views.siteFeatures, name='siteFeatures'),
+    re_path('^about/?$', views.siteAbout, name='siteAbout'),
+    re_path('^contact/?$', views.siteContact, name='siteContact'),
+    re_path('^login/?$', views.login, name='login'),
+    re_path('^logout/?$', views.logout, name='logout'),
+    re_path('^app/?$', views.appIndex, name='appIndex'),
+    re_path('^api/?', include(v1_api.urls))
 ]
 

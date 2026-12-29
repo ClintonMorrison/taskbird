@@ -1,5 +1,6 @@
 from django.http import HttpResponseRedirect, JsonResponse
 from django.shortcuts import render
+from django.contrib import auth
 from django.contrib.auth.decorators import login_required
 
 import yaml
@@ -34,6 +35,12 @@ def login(request):
         return HttpResponseRedirect("/v2/")
 
     return render(request, "site/login.html", {})
+
+
+# Django's LogoutView only accepts POST, but the Angular app logs out with a link
+def logout(request):
+    auth.logout(request)
+    return HttpResponseRedirect("/")
 
 
 @login_required

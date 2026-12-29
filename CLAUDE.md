@@ -2,18 +2,19 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-TaskBird is a task management and calendar app: a Django 3.2 site and REST API (`app/taskbird`) plus an Angular 6 single-page app (`app/taskbird-app`), shipped as one Docker image.
+TaskBird is a task management and calendar app: a Django 5.2 site and REST API (`app/taskbird`) plus an Angular 6 single-page app (`app/taskbird-app`), shipped as one Docker image.
 
 ## Commands
 
 ### Backend (run from `app/`)
 
-Needs Python 3.8 (what the Docker image uses; Django 3.2 does not run on 3.13+), MySQL, and the MySQL client headers.
+Needs Python 3.11+ (the Docker image uses 3.12), MySQL 8.0.11+ or MariaDB 10.5+, the MySQL client headers, and `pkg-config`.
 
 ```sh
 python3 -m venv venv && source venv/bin/activate
 pip3 install -r requirements.txt
-python manage.py migrate --run-syncdb   # plain `migrate` does not create the taskbird tables, see below
+python manage.py migrate                # must run first on an empty database
+python manage.py migrate --run-syncdb   # creates the taskbird tables, see below
 python manage.py runserver              # HTTP on :8000, serves everything except /v2
 sh start_wsgi.sh                        # uwsgi protocol on :8011, only usable behind nginx
 ```
@@ -57,7 +58,7 @@ Angular CLI 6 has no `--include` flag. To run a single spec, use `fdescribe`/`fi
 
 In the container, nginx (`nginx.conf`) serves `/v2` from `app/v2`, falling back to its `index.html` for client-side routes, and serves static files. Everything else goes to Django over uwsgi on :8011.
 
-Django renders the marketing and login pages (`templates/site/`), handles Google OAuth through python-social-auth, and exposes the API at `/api/v1/`. `/login` and `/app` redirect authenticated users to `/v2/`. The SPA has no login of its own: it relies on the Django session cookie, and `ApiService` redirects to `/login/` on a 401.
+Django renders the marketing and login pages (`templates/site/`), handles Google OAuth through `social-auth-app-django` (login must be started with a POST form), and exposes the API at `/api/v1/`. `/login` and `/app` redirect authenticated users to `/v2/`. The SPA has no login of its own: it relies on the Django session cookie, and `ApiService` redirects to `/login/` on a 401.
 
 ### Backend
 
