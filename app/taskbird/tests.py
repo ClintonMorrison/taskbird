@@ -75,6 +75,31 @@ class ApiOwnershipTest(TestCase):
                 self.assert_victim_unchanged()
                 self.assertFalse(Task.objects.filter(user=self.user, project=self.victim_project).exists())
 
+    def test_saving_task_does_not_change_its_project(self):
+        # Clients send back the copy of the project that they loaded with the task
+        task = self.send('GET', 'task/%d/' % self.task.pk).json()
+        Project.objects.filter(pk=self.project.pk).update(title='Renamed', color='red')
+
+        for method, path, status in (('PUT', 'task/%d/' % self.task.pk, 200),
+                                     ('PATCH', 'task/%d/' % self.task.pk, 202),
+                                     ('POST', 'task/', 201)):
+            with self.subTest(method=method):
+                data = {'title': 'New', 'project': task['project']} if method == 'POST' else task
+                response = self.send(method, path, data)
+                self.assertEqual((response.status_code, response.json()['project']['title']), (status, 'Renamed'))
+                self.assertEqual(Task.objects.get(pk=response.json()['id']).project, self.project)
+                self.project.refresh_from_db()
+                self.assertEqual((self.project.title, self.project.color), ('Renamed', 'red'))
+
+    def test_can_change_and_clear_task_project(self):
+        other = Project.objects.create(user=self.user, title='Other')
+        task = self.send('GET', 'task/%d/' % self.task.pk).json()
+        for project, expected in ((self.send('GET', 'project/%d/' % other.pk).json(), other), (None, None)):
+            with self.subTest(expected=expected):
+                self.assertEqual(self.send('PUT', 'task/%d/' % self.task.pk, {**task, 'project': project}).status_code, 200)
+                self.task.refresh_from_db()
+                self.assertEqual(self.task.project, expected)
+
     def test_can_edit_own_task_and_project(self):
         task = self.send('GET', 'task/%d/' % self.task.pk).json()
         task['title'] = 'Edited'

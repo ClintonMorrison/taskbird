@@ -111,6 +111,14 @@ class TaskResource(ModelResource):
         bundle.obj.user = bundle.request.user
         return bundle
 
+    def hydrate_project(self, bundle):
+        # Clients send the whole project, which may be out of date. Given only the
+        # URI, Tastypie links the task to the project without saving the project.
+        project = bundle.data.get('project')
+        if isinstance(project, dict):
+            bundle.data['project'] = project.get('resource_uri') or ''
+        return bundle
+
     def dehydrate(self, bundle):
         bundle.data['extra'] = 'hi'
         return bundle

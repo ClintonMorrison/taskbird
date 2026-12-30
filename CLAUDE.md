@@ -62,6 +62,7 @@ Django renders the marketing and login pages (`templates/site/`), handles Google
 ### Backend
 
 - The API is built with Tastypie `ModelResource`s in `api.py`. Data is scoped per user by `OwnerOnlyAuthorization`, and each resource's `hydrate` sets `obj.user` from the request. New user-owned resources need both, plus registration in `urls.py` and ownership tests. Authorization runs after the request body is applied to `bundle.obj`, so update checks must query the database instead of trusting `bundle.obj.user`.
+- Tasks are returned with their full project nested, and the frontend sends that copy back when saving. `TaskResource.hydrate_project` reduces it to its `resource_uri`, because Tastypie would otherwise save the nested copy over the project.
 - `TaskResource` disables pagination (`limit = 0`, `max_limit = 0`) because the frontend loads all tasks at once. `ProjectResource` does not, so it returns Tastypie's default of 20 projects per request.
 - A `post_save` signal on `User` in `models.py` creates sample projects and tasks for every new user.
 - **The `taskbird` app has no migrations in the repo** (they were deleted). `--run-syncdb` creates missing tables but never alters existing ones, and the container's `start.sh` runs plain `migrate`, so model changes do not reach an existing database on their own.
