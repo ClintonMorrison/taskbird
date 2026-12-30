@@ -49,7 +49,7 @@ There is no linter.
 
 1. Run `build_for_prod.sh` and commit the result. **`app/v2/` is checked-in build output**, and the Dockerfile copies it without building the frontend, so frontend changes do not ship until it is rebuilt. Never edit it by hand.
 2. Bump `version.sh`.
-3. `bash build.sh` builds the image **and pushes it** to `$DOCKER_REGISTRY_PROJECTS/taskbird:$VERSION`. Note that `run_container.sh` runs a differently named image, `clintonmorrison/projects:taskbird-$VERSION`.
+3. `bash build.sh` builds the image **and pushes it** to `$DOCKER_REGISTRY_PROJECTS/taskbird:$VERSION`. `run_container.sh` starts that image, so `DOCKER_REGISTRY_PROJECTS` must be set on the server too.
 
 ## Architecture
 
