@@ -1,7 +1,5 @@
-import 'es6-shim';
-
 import { BrowserModule } from '@angular/platform-browser';
-import { NgModule } from '@angular/core';
+import { NgModule, provideZoneChangeDetection } from '@angular/core';
 import { HttpClientModule} from '@angular/common/http';
 
 import { AppComponent } from './app.component';
@@ -125,6 +123,7 @@ import { ProjectHeadingComponent } from './components/projects-view/project-head
     HttpClientModule
   ],
 providers: [
+  provideZoneChangeDetection(),
   ApiService,
   TaskService,
   ProjectService,

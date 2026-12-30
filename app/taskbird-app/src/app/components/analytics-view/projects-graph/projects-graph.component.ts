@@ -1,10 +1,12 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { StringTaskMap, Task } from '../../../models/item';
-import * as _ from 'lodash';
+import _ from 'lodash';
 import { TaskService } from '../../../services/task.service';
-import { Subscription } from 'rxjs/Subscription';
+import { Subscription } from 'rxjs';
 
 @Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'taskbird-projects-graph',
   template: `
    <taskbird-graph

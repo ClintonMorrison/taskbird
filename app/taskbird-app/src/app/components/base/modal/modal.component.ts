@@ -1,9 +1,11 @@
-import { Component, OnInit, Input, EventEmitter, Output, HostListener } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, Input, EventEmitter, Output, HostListener } from '@angular/core';
 import { uniqueId } from 'lodash';
 
 declare var $: any;
 
 @Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'taskbird-modal',
   templateUrl: './modal.component.html',
   styleUrls: ['./modal.component.scss']

@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-TaskBird is a task management and calendar app: a Django 5.2 site and REST API (`app/taskbird`) plus an Angular 6 single-page app (`app/taskbird-app`), shipped as one Docker image.
+TaskBird is a task management and calendar app: a Django 5.2 site and REST API (`app/taskbird`) plus an Angular 22 single-page app (`app/taskbird-app`), shipped as one Docker image.
 
 ## Commands
 
@@ -25,26 +25,20 @@ There are no backend tests.
 
 ### Frontend (run from `app/taskbird-app/`)
 
-Use Node 18. `node-sass` 9 does not support current Node releases, and webpack 4 needs `NODE_OPTIONS=--openssl-legacy-provider` on Node 17+. Only `npm start` sets that flag, so set it yourself for builds and tests.
+Needs Node 22.22+, 24.15+ or 26+.
 
 ```sh
-npm i            # `npm ci` fails: package-lock.json is out of sync with package.json
-npm start        # http://localhost:4200/v2/
-npm run lint
-NODE_OPTIONS=--openssl-legacy-provider npm run build                    # output in dist/
-NODE_OPTIONS=--openssl-legacy-provider PATH="$PWD/node_modules/.bin:$PATH" sh build_for_prod.sh   # replaces app/v2
+npm ci
+npm start                                                        # http://localhost:4200/v2/
+npm run build                                                    # output in dist/
+npm test -- --watch=false                                        # Vitest
+npm test -- --watch=false --include='**/task.service.spec.ts'    # one spec file
+sh build_for_prod.sh                                             # builds and replaces app/v2
 ```
 
-- On Apple Silicon, `node-sass` has no prebuilt binary and compiles from source, which needs a Python older than 3.12 (e.g. `PYTHON=/usr/bin/python3 npm i`).
-- `npm start` has no API proxy configured, so `/api` calls do not reach Django. Pass one with `npm start -- --proxy-config <file>`, where the file contains `{"/api": {"target": "http://localhost:8000"}}`. Log in through Django first; the session cookie is shared across localhost ports.
+`npm start` has no API proxy configured, so `/api` calls do not reach Django. Pass one with `npm start -- --proxy-config <file>`, where the file contains `{"/api": {"target": "http://localhost:8000"}}`. Log in through Django first; the session cookie is shared across localhost ports.
 
-**Tests do not currently compile.** `ng test` stops on bad imports in `browser.service.spec.ts` and `tasks.component.spec.ts`. The specs are mostly unmodified Angular CLI scaffolding (missing providers, `app.component.spec.ts` expects the title `app`), so expect failures beyond the compile errors. Once they compile:
-
-```sh
-NODE_OPTIONS=--openssl-legacy-provider npm test -- --watch=false --browsers=ChromeHeadless
-```
-
-Angular CLI 6 has no `--include` flag. To run a single spec, use `fdescribe`/`fit` or temporarily narrow the `require.context` regex in `src/test.ts`.
+There is no linter.
 
 ### Release
 
@@ -79,8 +73,8 @@ List components generally pass ids down, and children subscribe to their own ite
 
 ### Frontend conventions
 
-- Components are grouped by page under `src/app/components/` (`tasks-view`, `calendar-view`, `projects-view`, `analytics-view`), with shared ones in `base`. Selectors use the `taskbird-` prefix. Everything is declared in the single `AppModule`.
-- jQuery, Semantic UI and Plotly load from CDNs in `src/index.html` and are used as globals (`declare var $: any`). They are not npm dependencies.
-- RxJS uses the v5 style through `rxjs-compat`: chained operators with `rxjs/add/operator/*` imports, not `pipe()`.
+- Components are grouped by page under `src/app/components/` (`tasks-view`, `calendar-view`, `projects-view`, `analytics-view`), with shared ones in `base`. Selectors use the `taskbird-` prefix. Everything is declared in the single `AppModule`, not standalone.
+- Every component needs `standalone: false` and `changeDetection: ChangeDetectionStrategy.Eager`. Angular 22 defaults to `OnPush`, which breaks this app because state is mutated in place and changed from jQuery callbacks. For the same reason `AppModule` keeps zone.js through `provideZoneChangeDetection()`.
+- jQuery, Semantic UI and Plotly load from CDNs in `src/index.html` and are used as globals (`declare var $: any`). They are not npm dependencies, so `npm audit` does not cover them. `app/templates/base.html` loads its own copies of jQuery and Semantic UI. Only the basic Plotly bundle is loaded (scatter, bar and pie charts).
 - Dates are handled as UTC with moment's `utc()`; only "today" is computed in local time. `models/dates.ts` exports its own `Date` and `Month` classes, and importing `Date` shadows the built-in.
 - The UI never sets `date_completed`. Analytics use `date_modified` on done tasks as the completion date.

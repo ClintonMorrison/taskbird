@@ -1,9 +1,11 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, Input } from '@angular/core';
 
 const HIDE_TIMEOUT = 3000;
 const SWITCH_TIMEOUT = 750;
 
 @Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'taskbird-saving-indicator',
   templateUrl: './saving-indicator.component.html',
   styleUrls: ['./saving-indicator.component.scss']

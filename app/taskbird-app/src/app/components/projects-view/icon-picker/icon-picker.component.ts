@@ -1,9 +1,11 @@
-import { Component, OnInit, Input, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, Input, ViewChild } from '@angular/core';
 import { Project } from '../../../models/project';
 import { ModalComponent } from '../../base/modal/modal.component';
 import { ProjectService } from '../../../services/project.service';
 
 @Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'taskbird-icon-picker',
   templateUrl: './icon-picker.component.html',
   styleUrls: ['./icon-picker.component.scss']

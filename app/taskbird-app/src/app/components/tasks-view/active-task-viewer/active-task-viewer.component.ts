@@ -1,14 +1,16 @@
-import { Component, OnInit, ViewChild, HostListener } from '@angular/core';
-import { Subscription } from 'rxjs/Subscription';
+import { ChangeDetectionStrategy, Component, OnInit, ViewChild, HostListener } from '@angular/core';
+import { Subscription } from 'rxjs';
 import { FilterService } from '../../../services/filter.service';
 import { Task } from '../../../models/item';
 import { SidebarComponent } from '../../base/sidebar/sidebar.component';
 import { BrowserService } from '../../../browser.service';
-import * as _ from 'lodash';
+import _ from 'lodash';
 
 declare var $: any;
 
 @Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'taskbird-active-task-viewer',
   templateUrl: './active-task-viewer.component.html',
   styleUrls: ['./active-task-viewer.component.scss']

@@ -1,12 +1,14 @@
-import { Component, OnInit, Input, EventEmitter, Output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, Input, EventEmitter, Output } from '@angular/core';
 import { ProjectService } from '../../../services/project.service';
 import { Project } from '../../../models/project';
-import { Subscription } from 'rxjs/Subscription';
+import { Subscription } from 'rxjs';
 import { chain } from 'lodash';
 import { TaskService } from '../../../services/task.service';
 import { DropdownOption } from '../../base/dropdown/dropdown.component';
 
 @Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'taskbird-project-selector',
   templateUrl: './project-selector.component.html',
   styleUrls: ['./project-selector.component.scss']

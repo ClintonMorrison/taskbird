@@ -1,8 +1,10 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, Input } from '@angular/core';
 import { Task } from '../../../models/item';
 import { TaskService } from '../../../services/task.service';
 
 @Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'taskbird-task-checkbox',
   templateUrl: './task-checkbox.component.html',
   styleUrls: ['./task-checkbox.component.scss']

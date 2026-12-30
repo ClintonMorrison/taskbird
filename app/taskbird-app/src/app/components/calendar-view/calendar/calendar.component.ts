@@ -1,13 +1,15 @@
-import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { CalendarDay } from '../../../models/calendar-day';
 import { utc, Moment } from 'moment';
 import { Date, Month } from '../../../models/dates';
 import { DateService } from '../../../services/date.service';
 import { TaskService } from '../../../services/task.service';
 import { StringTaskMap } from '../../../models/item';
-import { Subscription } from 'rxjs/Subscription';
+import { Subscription } from 'rxjs';
 
 @Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'taskbird-calendar',
   templateUrl: './calendar.component.html',
   styleUrls: ['./calendar.component.scss']

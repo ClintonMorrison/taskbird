@@ -1,9 +1,11 @@
-import { Component, OnInit, HostListener, Input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, HostListener, Input } from '@angular/core';
 import { uniqueId, debounce } from 'lodash';
 
 declare var Plotly: any;
 
 @Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'taskbird-graph',
   templateUrl: './graph.component.html',
   styleUrls: ['./graph.component.scss']
@@ -67,7 +69,7 @@ export class GraphComponent implements OnInit {
     }
 
     if (this.yTitle) {
-      layout.yaxis.title = this.yTitle;
+      layout.yaxis.title = { text: this.yTitle };
     }
 
     var options = {

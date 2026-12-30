@@ -1,9 +1,11 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, Input } from '@angular/core';
 import { Project } from '../../../models/project';
 import { utc } from 'moment';
 import { FilterService } from '../../../services/filter.service';
 
 @Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'taskbird-project-item',
   templateUrl: './project-item.component.html',
   styleUrls: ['./project-item.component.scss']

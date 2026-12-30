@@ -1,10 +1,9 @@
 import { Injectable } from '@angular/core';
 import { Project } from '../models/project';
-import { BehaviorSubject } from 'rxjs/BehaviorSubject';
-import { Observable } from 'rxjs/Observable';
+import { BehaviorSubject, first, map, Observable } from 'rxjs';
 import { Task } from '../models/item';
 import { TaskService } from './task.service';
-import * as _ from 'lodash';
+import _ from 'lodash';
 import { utc } from 'moment';
 import { ProjectService } from './project.service';
 
@@ -153,9 +152,9 @@ export class FilterService {
   }
 
   getFilteredTaskIds(): Observable<number[]> {
-    return this.getFilteredTasks().map((filteredTasks: Task[]) => {
+    return this.getFilteredTasks().pipe(map((filteredTasks: Task[]) => {
       return _.map(filteredTasks, task => task.id);
-    });
+    }));
   }
 
   createTaskMatchingFilters(taskFields: object): void {
@@ -163,7 +162,7 @@ export class FilterService {
       title: this.searchQuery || '',
       project: this.filterProject,
       ...taskFields
-    }).first().subscribe((newTask: Task) => {
+    }).pipe(first()).subscribe((newTask: Task) => {
       this.setActiveTask(newTask);
     });
   }

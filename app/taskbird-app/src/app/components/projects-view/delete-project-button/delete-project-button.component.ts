@@ -1,9 +1,11 @@
-import { Component, OnInit, Input, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, Input, ViewChild } from '@angular/core';
 import { ModalComponent } from '../../base/modal/modal.component';
 import { Project } from '../../../models/project';
 import { ProjectService } from '../../../services/project.service';
 
 @Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'taskbird-delete-project-button',
   templateUrl: './delete-project-button.component.html',
   styleUrls: ['./delete-project-button.component.scss']

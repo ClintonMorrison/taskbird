@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, Input, ViewChild } from '@angular/core';
 import { TaskService } from '../../../services/task.service';
 import { Task } from '../../../models/item';
 import { utc } from 'moment';
@@ -7,6 +7,8 @@ import { Month, Date } from '../../../models/dates';
 import { DateService } from '../../../services/date.service';
 
 @Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'taskbird-due-date-picker',
   templateUrl: './due-date-picker.component.html',
   styleUrls: ['./due-date-picker.component.scss']

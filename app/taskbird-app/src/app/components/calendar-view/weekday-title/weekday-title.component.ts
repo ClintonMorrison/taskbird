@@ -1,6 +1,8 @@
-import {Component, Input, OnInit} from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input, OnInit } from '@angular/core';
 
 @Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'taskbird-weekday-title',
   templateUrl: './weekday-title.component.html',
   styleUrls: ['./weekday-title.component.scss']

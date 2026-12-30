@@ -1,9 +1,11 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { TaskService } from '../../../services/task.service';
 import { ProjectService } from '../../../services/project.service';
-import { Subscription } from 'rxjs/Subscription';
+import { Subscription } from 'rxjs';
 
 @Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'taskbird-loading-dimmer',
   templateUrl: './loading-dimmer.component.html',
   styleUrls: ['./loading-dimmer.component.scss']

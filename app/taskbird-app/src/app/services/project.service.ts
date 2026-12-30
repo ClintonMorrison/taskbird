@@ -1,13 +1,7 @@
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs/Observable';
-import 'rxjs/add/observable/of';
-import 'rxjs/add/operator/map';
-import 'rxjs/add/operator/filter';
-import 'rxjs/add/operator/switchMap';
-import 'rxjs/add/operator/mergeMap';
+import { BehaviorSubject, first, map, Observable } from 'rxjs';
 import { Project, ProjectMap } from '../models/project';
-import { BehaviorSubject } from 'rxjs/BehaviorSubject';
-import * as _ from 'lodash';
+import _ from 'lodash';
 import { utc } from 'moment';
 import { ApiService } from '../api.service';
 import { ApiResponse } from '../models/api-response';
@@ -36,19 +30,17 @@ export class ProjectService {
         this.projectsByIdSubject.next(this.projectsById);
         return this.apiService
           .put('project', project.id, project)
-          .catch((error) => {
-            this.projectsById[project.id] = { ...this.projectsById[project.id], status: 'error' };
-            this.projectsByIdSubject.next(this.projectsById);
-            return error;
-          })
-
-          .map((project) => {
-            this.projectsById[project.id] = { ...this.projectsById[project.id], status: 'saved' };
-            this.projectsByIdSubject.next(this.projectsById);
-            return project;
-          })
-          .first()
-          .subscribe();
+          .pipe(first())
+          .subscribe({
+            next: () => {
+              this.projectsById[project.id] = { ...this.projectsById[project.id], status: 'saved' };
+              this.projectsByIdSubject.next(this.projectsById);
+            },
+            error: () => {
+              this.projectsById[project.id] = { ...this.projectsById[project.id], status: 'error' };
+              this.projectsByIdSubject.next(this.projectsById);
+            }
+          });
       },
       1000
     );
@@ -70,7 +62,7 @@ export class ProjectService {
     this.fetched = true;
     this.loadingSubject.next(false);
 
-    this.apiService.get('project').first().subscribe((response: ApiResponse) => {
+    this.apiService.get('project').pipe(first()).subscribe((response: ApiResponse) => {
       this.projectsById = _.keyBy(response.objects, 'id');
       this.projectsByIdSubject.next(this.projectsById);
     });
@@ -85,19 +77,19 @@ export class ProjectService {
   }
 
   getProjects(): Observable<Project[]> {
-    return this.getProjectsById().map(projectsById => {
+    return this.getProjectsById().pipe(map(projectsById => {
       return _.chain(projectsById)
         .values()
         .sortBy(project => project.title)
         .value();
-    });
+    }));
   }
 
   // TODO: maintain subject for every project
   getProjectById(id: number): Observable<Project> {
-    return this.getProjectsById().map((projectsById) => {
+    return this.getProjectsById().pipe(map((projectsById) => {
       return projectsById[id];
-    });
+    }));
   }
 
   createProject(): Observable<Project> {
@@ -109,15 +101,15 @@ export class ProjectService {
       date_created: utc().format()
     };
 
-    return this.apiService.post('project', project).map((newProject: Project) => {
+    return this.apiService.post('project', project).pipe(map((newProject: Project) => {
       this.projectsById[newProject.id] = newProject;
       this.projectsByIdSubject.next(this.projectsById);
       return newProject;
-    });
+    }));
   }
 
   deleteProject(projectId: number) {
-    this.apiService.delete('project', projectId).first().subscribe(() => {
+    this.apiService.delete('project', projectId).pipe(first()).subscribe(() => {
       delete this.projectsById[projectId];
       this.projectsByIdSubject.next(this.projectsById);
     });

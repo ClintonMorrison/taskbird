@@ -1,7 +1,9 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, Input } from '@angular/core';
 import { Project } from '../../../models/project';
 
 @Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'taskbird-project-list',
   templateUrl: './project-list.component.html',
   styleUrls: ['./project-list.component.scss']

@@ -1,1 +1,1 @@
-ng serve --deploy-url '/v2'
+npx ng serve

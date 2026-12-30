@@ -1,9 +1,12 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
+import { first } from 'rxjs';
 import { ProjectService } from '../../../services/project.service';
 import { FilterService } from '../../../services/filter.service';
 import { Project } from '../../../models/project';
 
 @Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'taskbird-new-project-button',
   template: `
     <button class="ui segment" (click)="click()">
@@ -28,7 +31,7 @@ export class NewProjectButtonComponent implements OnInit {
   }
 
   click() {
-    this.projectService.createProject().first().subscribe((project: Project) => {
+    this.projectService.createProject().pipe(first()).subscribe((project: Project) => {
       this.filterService.setActiveProject(project);
     });
   }

@@ -1,10 +1,12 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, Input } from '@angular/core';
 import { uniqueId } from 'lodash';
 
 declare var $: any;
 
 
 @Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'taskbird-project-progress-bar',
   template: `
     <div 

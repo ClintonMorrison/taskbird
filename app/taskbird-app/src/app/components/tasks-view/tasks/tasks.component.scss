@@ -8,7 +8,7 @@
 
     > * {
       &,
-      /deep/ button {
+      ::ng-deep button {
         display: block;
         margin-bottom: 1em;
         width: 100%;
@@ -17,7 +17,7 @@
   }
 }
 
-.tasks /deep/ .task {
+.tasks ::ng-deep .task {
   border-bottom: 1px solid #c3c3c3;
 }
 

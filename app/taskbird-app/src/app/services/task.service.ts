@@ -1,15 +1,9 @@
 import { Injectable } from '@angular/core';
 import { Task, TaskMap, StringTaskMap } from '../models/item';
-import { Observable } from 'rxjs/Observable';
-import * as _ from 'lodash';
+import { BehaviorSubject, first, map, Observable } from 'rxjs';
+import _ from 'lodash';
 import { utc } from 'moment';
 
-import 'rxjs/add/observable/of';
-import 'rxjs/add/operator/map';
-import 'rxjs/add/operator/filter';
-import 'rxjs/add/operator/switchMap';
-import 'rxjs/add/operator/mergeMap';
-import { BehaviorSubject } from 'rxjs/BehaviorSubject';
 import { ApiService } from '../api.service';
 import { ApiResponse } from '../models/api-response';
 
@@ -40,17 +34,17 @@ export class TaskService {
         this.tasksByIdSubject.next(this.tasksById);
         return this.apiService
           .put('task', task.id, task)
-          .catch((error) => {
-            this.tasksById[task.id] = { ...this.tasksById[task.id], status: 'error' };
-            this.tasksByIdSubject.next(this.tasksById);
-            return error;
-          })
-          .map(task => {
-            this.tasksById[task.id] = { ...this.tasksById[task.id], status: 'saved' };
-            this.tasksByIdSubject.next(this.tasksById);
-          })
-          .first()
-          .subscribe();
+          .pipe(first())
+          .subscribe({
+            next: () => {
+              this.tasksById[task.id] = { ...this.tasksById[task.id], status: 'saved' };
+              this.tasksByIdSubject.next(this.tasksById);
+            },
+            error: () => {
+              this.tasksById[task.id] = { ...this.tasksById[task.id], status: 'error' };
+              this.tasksByIdSubject.next(this.tasksById);
+            }
+          });
       },
       2000
     );
@@ -65,7 +59,7 @@ export class TaskService {
 
     this.fetched = true;
 
-    this.apiService.get('task').first().subscribe((response: ApiResponse) => {
+    this.apiService.get('task').pipe(first()).subscribe((response: ApiResponse) => {
       this.tasksById = TaskService.mapResponse(response);
       this.tasksByIdSubject.next(this.tasksById);
       this.loadingSubject.next(false);
@@ -93,14 +87,14 @@ export class TaskService {
   }
 
   getTaskIds(): Observable<string[]> {
-    return this.getTasksById().map((tasksById) => {
+    return this.getTasksById().pipe(map((tasksById) => {
       return _.keys(tasksById);
-    });
+    }));
   }
 
   getTasks(): Observable<Task[]> {
     return this.getTasksById()
-      .map(tasksById => _.values(tasksById));
+      .pipe(map(tasksById => _.values(tasksById)));
   }
 
   groupTasksByDayDue(): Observable<StringTaskMap> {
@@ -134,13 +128,13 @@ export class TaskService {
   }
 
   groupTasksByCallback(callback: Function): Observable<StringTaskMap> {
-    return this.getTasks().map((tasks: Task[]) => {
+    return this.getTasks().pipe(map((tasks: Task[]) => {
       return this.groupByCallback(tasks, callback);
-    });
+    }));
   }
 
   getTaskCountsByProject(): Observable<any> {
-    return this.groupTasksByProject().map((tasksByProject: any) => {
+    return this.groupTasksByProject().pipe(map((tasksByProject: any) => {
       const counts = {};
 
       for (const id in tasksByProject) {
@@ -151,7 +145,7 @@ export class TaskService {
         counts[id] = { totalTaskCount, completedTaskCount };
       }
       return counts;
-    });
+    }));
   }
 
   updateTask(task: Task) {
@@ -174,16 +168,16 @@ export class TaskService {
       ...taskFields
     };
 
-    return this.apiService.post('task', task).map((newTask: Task) => {
+    return this.apiService.post('task', task).pipe(map((newTask: Task) => {
       this.tasksById[newTask.id] = newTask;
       this.tasksByIdSubject.next(this.tasksById);
       return newTask;
-    });
+    }));
 
   }
 
   deleteTask(taskId: number) {
-    this.apiService.delete('task', taskId).first().subscribe((response) => {
+    this.apiService.delete('task', taskId).pipe(first()).subscribe((response) => {
       delete this.tasksById[taskId];
       this.tasksByIdSubject.next(this.tasksById);
     });

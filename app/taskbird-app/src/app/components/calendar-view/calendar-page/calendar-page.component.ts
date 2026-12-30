@@ -1,15 +1,16 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { Month, Date } from '../../../models/dates';
 import { TaskService } from '../../../services/task.service';
 import { BrowserService } from '../../../browser.service';
-import 'rxjs/add/operator/first';
-import * as _ from 'lodash';
+import _ from 'lodash';
 import { utc } from 'moment';
-import { Subscription } from 'rxjs/Subscription';
+import { first, Subscription } from 'rxjs';
 import { FilterService } from '../../../services/filter.service';
 import { ActivatedRoute } from '@angular/router';
 
 @Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: "taskbird-calendar-page",
   templateUrl: "./calendar-page.component.html",
   styleUrls: ["./calendar-page.component.scss"]
@@ -103,7 +104,7 @@ export class CalendarPageComponent implements OnInit {
       return;
     }
 
-    this.taskService.groupTasksByDayDue().first().subscribe((tasksByDay) => {
+    this.taskService.groupTasksByDayDue().pipe(first()).subscribe((tasksByDay) => {
       const tasks = tasksByDay[this.selectedDay.toString()];
       this.taskIds = _.map(tasks, task => task.id);
 

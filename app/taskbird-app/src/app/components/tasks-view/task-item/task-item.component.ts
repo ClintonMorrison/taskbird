@@ -1,12 +1,14 @@
-import { Component, OnInit, Input , ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, Input , ViewChild } from '@angular/core';
 import { Task } from "../../../models/item";
 import { utc } from 'moment';
 import { TaskService } from '../../../services/task.service';
-import { Subscription } from 'rxjs/Subscription';
+import { Subscription } from 'rxjs';
 import { SidebarComponent } from '../../base/sidebar/sidebar.component';
 import { FilterService } from '../../../services/filter.service';
 
 @Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'taskbird-task-item',
   templateUrl: './task-item.component.html',
   styleUrls: ['./task-item.component.scss']

@@ -9,7 +9,7 @@
       .control {
         width: 100%;
 
-        /deep/ button {
+        ::ng-deep button {
           margin-bottom: 1em;
           width: 100%;
         }
@@ -40,7 +40,7 @@
   }
 }
 
-.right-controls /deep/ {
+.right-controls ::ng-deep {
   .field {
     align-items: baseline;
     display: flex;
@@ -66,7 +66,7 @@
 .control {
   display: inline-block;
 
-  /deep/ label {
+  ::ng-deep label {
     padding-right: 1em;
     white-space: nowrap;
   }

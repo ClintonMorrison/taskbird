@@ -1,14 +1,16 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, ViewChild } from '@angular/core';
 import { TaskService } from '../../../services/task.service';
 import { Task } from '../../../models/item';
 import { FilterService } from '../../../services/filter.service';
 import { ActivatedRoute } from '@angular/router';
-import { Subscription } from 'rxjs/Subscription';
+import { Subscription } from 'rxjs';
 import { SidebarComponent } from '../../base/sidebar/sidebar.component';
 import { BrowserService } from '../../../browser.service';
 import { Project } from '../../../models/project';
 
 @Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'taskbird-tasks-page',
   templateUrl: './tasks-page.component.html',
   styleUrls: ['./tasks-page.component.scss']

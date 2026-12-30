@@ -1,10 +1,12 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
-import { Subscription } from 'rxjs/Subscription';
+import { ChangeDetectionStrategy, Component, OnInit, ViewChild } from '@angular/core';
+import { Subscription } from 'rxjs';
 import { FilterService } from '../../../services/filter.service';
 import { SidebarComponent } from '../../base/sidebar/sidebar.component';
 import { Project } from '../../../models/project';
 
 @Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'taskbird-active-project-viewer',
   templateUrl: './active-project-viewer.component.html',
   styleUrls: ['./active-project-viewer.component.scss']

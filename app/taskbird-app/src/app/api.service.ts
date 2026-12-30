@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Observable } from 'rxjs/Observable';
-import 'rxjs/add/operator/catch'
+import { catchError, Observable, throwError } from 'rxjs';
 
 @Injectable()
 export class ApiService {
@@ -49,10 +48,12 @@ export class ApiService {
       {
         headers: new HttpHeaders({ 'Content-Type': 'application/json' })
       }
-    ).catch(error => {
+    ).pipe(catchError(error => {
       if (error.status === 401) {
         window.location.pathname = '/login/';
       }
-    });
+
+      return throwError(() => error);
+    }));
   }
 }
