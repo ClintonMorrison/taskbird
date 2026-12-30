@@ -2,13 +2,13 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-TaskBird is a task management and calendar app: a Django 5.2 site and REST API (`app/taskbird`) plus an Angular 22 single-page app (`app/taskbird-app`), shipped as one Docker image.
+TaskBird is a task management and calendar app: a Django 6.1 site and REST API (`app/taskbird`) plus an Angular 22 single-page app (`app/taskbird-app`), shipped as one Docker image.
 
 ## Commands
 
 ### Backend (run from `app/`)
 
-Needs Python 3.11+ (the Docker image uses 3.12), MySQL 8.0.11+ or MariaDB 10.5+, the MySQL client headers, and `pkg-config`.
+Needs Python 3.12+ (the Docker image uses 3.14), MySQL 8.4+ or MariaDB 10.11+, the MySQL client headers, and `pkg-config`.
 
 ```sh
 python3 -m venv venv && source venv/bin/activate
@@ -80,6 +80,6 @@ List components generally pass ids down, and children subscribe to their own ite
 
 - Components are grouped by page under `src/app/components/` (`tasks-view`, `calendar-view`, `projects-view`, `analytics-view`), with shared ones in `base`. Selectors use the `taskbird-` prefix. Everything is declared in the single `AppModule`, not standalone.
 - Every component needs `standalone: false` and `changeDetection: ChangeDetectionStrategy.Eager`. Angular 22 defaults to `OnPush`, which breaks this app because state is mutated in place and changed from jQuery callbacks. For the same reason `AppModule` keeps zone.js through `provideZoneChangeDetection()`.
-- jQuery, Semantic UI and Plotly load from CDNs in `src/index.html` and are used as globals (`declare var $: any`). They are not npm dependencies, so `npm audit` does not cover them. `app/templates/base.html` loads its own copies of jQuery and Semantic UI. Only the basic Plotly bundle is loaded (scatter, bar and pie charts).
+- jQuery, Semantic UI and Plotly load from CDNs in `src/index.html` and are used as globals (`declare var $: any`). They are not npm dependencies, so `npm audit` does not cover them. Keep jQuery on 3.x: Semantic UI 2.5 uses functions that jQuery 4 removed, which breaks dropdowns, modals and sidebars. `app/templates/base.html` loads its own copies of jQuery and Semantic UI. Only the basic Plotly bundle is loaded (scatter, bar and pie charts).
 - Dates are handled as UTC with moment's `utc()`; only "today" is computed in local time. `models/dates.ts` exports its own `Date` and `Month` classes, and importing `Date` shadows the built-in.
 - The UI never sets `date_completed`. Analytics use `date_modified` on done tasks as the completion date.
