@@ -11,7 +11,8 @@ describe('ProjectService', () => {
   beforeEach(() => {
     api = {
       get: vi.fn(() => of({ objects: [{ id: 1, title: 'Work' }, { id: 2, title: 'Home' }] })),
-      put: vi.fn()
+      put: vi.fn(),
+      delete: vi.fn(() => of(null))
     };
     service = new ProjectService(api as ApiService);
     service.getProjects().subscribe(p => projects = p);
@@ -33,5 +34,35 @@ describe('ProjectService', () => {
 
     respond(response);
     expect(projects[1]).toMatchObject({ title: 'Work 2', status });
+  });
+
+  describe('with several quick changes', () => {
+    const savedTitles = () => api.put.mock.calls.map(([, id, data]) => [id, data.title]);
+
+    beforeEach(() => {
+      vi.useFakeTimers();
+      api.put.mockImplementation(() => of({}));
+    });
+
+    afterEach(() => vi.useRealTimers());
+
+    it('saves every project that changed, grouping changes to the same one', () => {
+      ['a', 'ab', 'abc'].forEach(title => service.updateProject({ id: 1, title } as Project));
+      service.updateProject({ id: 2, title: 'b' } as Project);
+      vi.advanceTimersByTime(5000);
+      expect(savedTitles()).toEqual([[1, 'a'], [2, 'b'], [1, 'abc']]);
+    });
+
+    it('does not save or bring back a project after it is deleted', () => {
+      const response = new Subject();
+      api.put.mockReturnValue(response);
+      service.updateProject({ id: 1, title: 'a' } as Project);
+      service.updateProject({ id: 1, title: 'ab' } as Project);
+      service.deleteProject(1);
+      response.next({});
+      vi.advanceTimersByTime(5000);
+      expect(savedTitles()).toEqual([[1, 'a']]);
+      expect(projects.map(p => p.id)).toEqual([2]);
+    });
   });
 });

@@ -21,34 +21,16 @@ export class TaskService {
   private fetched: boolean;
   private loadingSubject: BehaviorSubject<boolean>;
 
-  private saveTask: Function;
+  // One throttle per task, so quick changes to different tasks are all saved
+  private throttledSave = _.memoize((id: number) =>
+    _.throttle((task: Task) => this.saveTask(task), 2000)
+  );
 
   constructor(
     private apiService: ApiService 
   ) {
     this.tasksByIdSubject = new BehaviorSubject({});
     this.taskSubjectById = {};
-    this.saveTask = _.throttle(
-      (task) => {
-        this.tasksById[task.id] = { ...this.tasksById[task.id], status: 'saving' };
-        this.tasksByIdSubject.next(this.tasksById);
-        return this.apiService
-          .put('task', task.id, task)
-          .pipe(first())
-          .subscribe({
-            next: () => {
-              this.tasksById[task.id] = { ...this.tasksById[task.id], status: 'saved' };
-              this.tasksByIdSubject.next(this.tasksById);
-            },
-            error: () => {
-              this.tasksById[task.id] = { ...this.tasksById[task.id], status: 'error' };
-              this.tasksByIdSubject.next(this.tasksById);
-            }
-          });
-      },
-      2000
-    );
-
     this.loadingSubject = new BehaviorSubject(true);
   }
 
@@ -150,7 +132,7 @@ export class TaskService {
 
   updateTask(task: Task) {
     this.tasksById[task.id] = task;
-    this.saveTask(task);
+    this.throttledSave(task.id)(task);
     this.tasksByIdSubject.next(this.tasksById);
   }
 
@@ -177,6 +159,10 @@ export class TaskService {
   }
 
   deleteTask(taskId: number) {
+    // The API answers 401 to a save sent after the delete, which redirects to the login page
+    this.throttledSave(taskId).cancel();
+    this.throttledSave.cache.delete(taskId);
+
     this.apiService.delete('task', taskId).pipe(first()).subscribe((response) => {
       delete this.tasksById[taskId];
       this.tasksByIdSubject.next(this.tasksById);
@@ -185,6 +171,23 @@ export class TaskService {
 
   isLoading() {
     return this.loadingSubject.asObservable();
+  }
+
+  private saveTask(task: Task): void {
+    this.setStatus(task.id, 'saving');
+    this.apiService.put('task', task.id, task).pipe(first()).subscribe({
+      next: () => this.setStatus(task.id, 'saved'),
+      error: () => this.setStatus(task.id, 'error')
+    });
+  }
+
+  private setStatus(id: number, status: string): void {
+    if (!this.tasksById[id]) {
+      return; // deleted while saving
+    }
+
+    this.tasksById[id] = { ...this.tasksById[id], status };
+    this.tasksByIdSubject.next(this.tasksById);
   }
 
   private groupByCallback(tasks: Task[], callback: Function): StringTaskMap {

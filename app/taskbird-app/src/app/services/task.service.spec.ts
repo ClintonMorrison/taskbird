@@ -60,6 +60,51 @@ describe('TaskService', () => {
     expect(tasks.map(t => t.id)).toEqual([2, 3]);
   });
 
+  describe('with several quick changes', () => {
+    const savedTitles = () => api.put.mock.calls.map(([, id, data]) => [id, data.title]);
+
+    beforeEach(() => {
+      vi.useFakeTimers();
+      api.put.mockImplementation(() => of({}));
+      api.get.mockReturnValue(of({ objects: [task({ id: 1 }), task({ id: 2 }), task({ id: 3 })] }));
+      service = new TaskService(api as ApiService);
+      service.getTasks().subscribe(t => tasks = t);
+    });
+
+    afterEach(() => vi.useRealTimers());
+
+    it('saves every task that changed', () => {
+      [1, 2, 3].forEach(id => service.updateTask(task({ id, title: `New ${id}` })));
+      vi.advanceTimersByTime(5000);
+      expect(savedTitles()).toEqual([[1, 'New 1'], [2, 'New 2'], [3, 'New 3']]);
+      expect(tasks.map(t => t.status)).toEqual(['saved', 'saved', 'saved']);
+    });
+
+    it('still groups changes to the same task', () => {
+      ['a', 'ab', 'abc', 'abcd'].forEach(title => service.updateTask(task({ id: 1, title })));
+      vi.advanceTimersByTime(5000);
+      expect(savedTitles()).toEqual([[1, 'a'], [1, 'abcd']]);
+    });
+
+    it('does not save a task after it is deleted', () => {
+      service.updateTask(task({ id: 1, title: 'a' }));
+      service.updateTask(task({ id: 1, title: 'ab' }));
+      service.deleteTask(1);
+      vi.advanceTimersByTime(5000);
+      expect(savedTitles()).toEqual([[1, 'a']]);
+      expect(tasks.map(t => t.id)).toEqual([2, 3]);
+    });
+
+    it('does not bring back a deleted task when an earlier save finishes', () => {
+      const response = new Subject();
+      api.put.mockReturnValue(response);
+      service.updateTask(task({ id: 1, title: 'a' }));
+      service.deleteTask(1);
+      response.next({});
+      expect(tasks.map(t => t.id)).toEqual([2, 3]);
+    });
+  });
+
   it('counts tasks by project', () => {
     let counts;
     service.getTaskCountsByProject().subscribe(c => counts = c);

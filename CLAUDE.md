@@ -71,7 +71,7 @@ Django renders the marketing and login pages (`templates/site/`), handles Google
 Components do not call the API directly. State lives in singleton services built on RxJS `BehaviorSubject`s:
 
 - `TaskService` and `ProjectService` fetch everything once, hold it as an id-keyed map, and re-emit the whole map on each change. Updates are optimistic: they change the map, then `PUT` the full object. The `status` field on an item (`saving`, `saved`, `error`) is client-side state that drives `SavingIndicatorComponent`.
-- Saves go through one `_.throttle` per service (2s for tasks, 1s for projects), not one per item. If several different items are updated within the window, intermediate ones are never sent, so bulk edits need a different path.
+- Saves are throttled per item (2s for tasks, 1s for projects) through `throttledSave(id)`. Deleting an item must cancel its pending save: the API answers 401 to a `PUT` for a deleted item, and `ApiService` then redirects to the login page.
 - `FilterService` holds UI state shared between views: the active task and project, search, sort, the completed toggle, and the resulting filtered task list. For the project filter, `undefined` means all projects and `null` means uncategorized tasks.
 
 List components generally pass ids down, and children subscribe to their own item with `getTaskById`. Subscriptions are stored and unsubscribed manually in `ngOnDestroy`.

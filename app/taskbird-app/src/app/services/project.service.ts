@@ -13,7 +13,10 @@ export class ProjectService {
   private projects: Project[];
   private projectsSubject: BehaviorSubject<Project[]>;
   private projectsByIdSubject: BehaviorSubject<ProjectMap>;
-  private saveProject: Function;
+  // One throttle per project, so quick changes to different projects are all saved
+  private throttledSave = _.memoize((id: number) =>
+    _.throttle((project: Project) => this.saveProject(project), 1000)
+  );
 
   private fetched: boolean;
   private loadingSubject: BehaviorSubject<boolean>;
@@ -24,33 +27,12 @@ export class ProjectService {
     this.projectsSubject = new BehaviorSubject([]);
     this.projectsByIdSubject = new BehaviorSubject({});
 
-    this.saveProject = _.throttle(
-      (project: Project) => {
-        this.projectsById[project.id] = { ...this.projectsById[project.id], status: 'saving' };
-        this.projectsByIdSubject.next(this.projectsById);
-        return this.apiService
-          .put('project', project.id, project)
-          .pipe(first())
-          .subscribe({
-            next: () => {
-              this.projectsById[project.id] = { ...this.projectsById[project.id], status: 'saved' };
-              this.projectsByIdSubject.next(this.projectsById);
-            },
-            error: () => {
-              this.projectsById[project.id] = { ...this.projectsById[project.id], status: 'error' };
-              this.projectsByIdSubject.next(this.projectsById);
-            }
-          });
-      },
-      1000
-    );
-
     this.loadingSubject = new BehaviorSubject(true);
   }
 
   updateProject(project: Project): void {
     this.projectsById[project.id] = project;
-    this.saveProject(project);
+    this.throttledSave(project.id)(project);
     this.projectsByIdSubject.next(this.projectsById);
   }
 
@@ -109,6 +91,10 @@ export class ProjectService {
   }
 
   deleteProject(projectId: number) {
+    // The API answers 401 to a save sent after the delete, which redirects to the login page
+    this.throttledSave(projectId).cancel();
+    this.throttledSave.cache.delete(projectId);
+
     this.apiService.delete('project', projectId).pipe(first()).subscribe(() => {
       delete this.projectsById[projectId];
       this.projectsByIdSubject.next(this.projectsById);
@@ -117,6 +103,23 @@ export class ProjectService {
 
   isLoading() {
     return this.loadingSubject.asObservable();
+  }
+
+  private saveProject(project: Project): void {
+    this.setStatus(project.id, 'saving');
+    this.apiService.put('project', project.id, project).pipe(first()).subscribe({
+      next: () => this.setStatus(project.id, 'saved'),
+      error: () => this.setStatus(project.id, 'error')
+    });
+  }
+
+  private setStatus(id: number, status: string): void {
+    if (!this.projectsById[id]) {
+      return; // deleted while saving
+    }
+
+    this.projectsById[id] = { ...this.projectsById[id], status };
+    this.projectsByIdSubject.next(this.projectsById);
   }
 
   private findById(projects, id) {
