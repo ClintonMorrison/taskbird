@@ -2,7 +2,7 @@ import os
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 SECRET_KEY = os.getenv('TASKBIRD_SECRET_KEY')
-DEBUG = True
+DEBUG = os.getenv('TASKBIRD_DEBUG') == '1'
 ADMINS = ((os.getenv('TASKBIRD_ADMIN_NAME'), os.getenv('TASKBIRD_ADMIN_EMAIL')),)
 SERVER_EMAIL = os.getenv('TASKBIRD_ADMIN_EMAIL')
 PROJECT_PATH = os.path.realpath(os.path.dirname(__file__))
@@ -64,6 +64,17 @@ DATABASES = {
           'autocommit': True
         }
     }
+}
+# By default Django only logs to the console when DEBUG is on
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'handlers': {
+        'console': {'class': 'logging.StreamHandler'},
+    },
+    'loggers': {
+        'django': {'handlers': ['console'], 'level': 'INFO'},
+    },
 }
 # Existing tables use 32-bit integer primary keys
 DEFAULT_AUTO_FIELD = 'django.db.models.AutoField'

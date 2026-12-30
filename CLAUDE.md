@@ -15,11 +15,11 @@ python3 -m venv venv && source venv/bin/activate
 pip3 install -r requirements.txt
 python manage.py migrate                # must run first on an empty database
 python manage.py migrate --run-syncdb   # creates the taskbird tables, see below
-python manage.py runserver              # HTTP on :8000, serves everything except /v2
+TASKBIRD_DEBUG=1 python manage.py runserver   # HTTP on :8000, serves everything except /v2
 sh start_wsgi.sh                        # uwsgi protocol on :8011, only usable behind nginx
 ```
 
-All configuration comes from `TASKBIRD_*` environment variables; `run_container.sh` has the full list. Set `TASKBIRD_HOST=localhost` for local use, since it is the only entry in `ALLOWED_HOSTS`.
+All configuration comes from `TASKBIRD_*` environment variables; `run_container.sh` has the full list. Set `TASKBIRD_HOST=localhost` for local use, since it is the only entry in `ALLOWED_HOSTS`. Debug mode is off unless `TASKBIRD_DEBUG=1`; without it, `runserver` does not serve `/static`. Never set it in production.
 
 There are no backend tests.
 
