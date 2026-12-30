@@ -68,7 +68,9 @@ class OwnerOnlyAuthorization(Authorization):
         return allowed
 
     def update_detail(self, object_list, bundle):
-        return bundle.obj.user == bundle.request.user
+        # bundle.obj already contains the request data, including any id sent in the
+        # body, and hydrate() has set its user. Only the stored owner can be trusted.
+        return object_list.filter(pk=bundle.obj.pk, user=bundle.request.user).exists()
 
     def delete_list(self, object_list, bundle):
         return bundle.obj.user == bundle.request.user

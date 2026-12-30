@@ -62,6 +62,10 @@ DATABASES = {
         'PASSWORD': os.getenv('TASKBIRD_DATABASE_PASSWORD'),
         'OPTIONS': {
           'autocommit': True
+        },
+        # The taskbird app has no migrations, so tests create the tables directly
+        'TEST': {
+            'MIGRATE': False
         }
     }
 }

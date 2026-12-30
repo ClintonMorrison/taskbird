@@ -21,7 +21,12 @@ sh start_wsgi.sh                        # uwsgi protocol on :8011, only usable b
 
 All configuration comes from `TASKBIRD_*` environment variables; `run_container.sh` has the full list. Set `TASKBIRD_HOST=localhost` for local use, since it is the only entry in `ALLOWED_HOSTS`. Debug mode is off unless `TASKBIRD_DEBUG=1`; without it, `runserver` does not serve `/static`. Never set it in production.
 
-There are no backend tests.
+Backend tests are in `taskbird/tests.py` and need a MySQL user that can create databases:
+
+```sh
+python manage.py test
+python manage.py test taskbird.tests.ApiOwnershipTest.test_cannot_access_by_url   # single test
+```
 
 ### Frontend (run from `app/taskbird-app/`)
 
@@ -56,7 +61,7 @@ Django renders the marketing and login pages (`templates/site/`), handles Google
 
 ### Backend
 
-- The API is built with Tastypie `ModelResource`s in `api.py`. Data is scoped per user by `OwnerOnlyAuthorization`, and each resource's `hydrate` sets `obj.user` from the request. New user-owned resources need both, plus registration in `urls.py`.
+- The API is built with Tastypie `ModelResource`s in `api.py`. Data is scoped per user by `OwnerOnlyAuthorization`, and each resource's `hydrate` sets `obj.user` from the request. New user-owned resources need both, plus registration in `urls.py` and ownership tests. Authorization runs after the request body is applied to `bundle.obj`, so update checks must query the database instead of trusting `bundle.obj.user`.
 - `TaskResource` disables pagination (`limit = 0`, `max_limit = 0`) because the frontend loads all tasks at once. `ProjectResource` does not, so it returns Tastypie's default of 20 projects per request.
 - A `post_save` signal on `User` in `models.py` creates sample projects and tasks for every new user.
 - **The `taskbird` app has no migrations in the repo** (they were deleted). `--run-syncdb` creates missing tables but never alters existing ones, and the container's `start.sh` runs plain `migrate`, so model changes do not reach an existing database on their own.
